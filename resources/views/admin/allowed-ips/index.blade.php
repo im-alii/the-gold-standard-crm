@@ -11,7 +11,7 @@
     <div class="card-body">
         <div class="alert alert-gold">Your current IP address is <strong>{{ $currentIp }}</strong> — add it here so you can keep logging in from this device.</div>
         @if (! $hasActiveIp)
-            <div class="alert alert-warning">No active IP is whitelisted — logins are currently open to all IPs. Add your first IP to turn the restriction on.</div>
+            <div class="alert alert-warning">No active IP is whitelisted — NOBODY can log in until you add an active IP.</div>
         @else
             <p class="text-muted">Only the active IPs below can log in. A correct password from any other IP is refused before it is even checked — including the password-reset login.</p>
         @endif

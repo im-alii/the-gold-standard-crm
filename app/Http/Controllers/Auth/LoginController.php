@@ -65,9 +65,10 @@ class LoginController extends Controller implements HasMiddleware
             'geo_lng.required' => 'Location access is required to log in. Please allow location access in your browser and try again.',
         ]);
 
-        // IP whitelist: once at least one IP is active, only those IPs may
-        // log in. Checked before the password, so a blocked IP never learns
-        // whether the password was right.
+        // IP whitelist, strict: only an IP that is listed AND active may
+        // log in — even an empty list blocks everyone. Checked before the
+        // password, so a blocked IP never learns whether the password
+        // was right.
         if (! AllowedIp::allowsIp($request->ip())) {
             throw ValidationException::withMessages([
                 'email' => ['Login is not allowed from this IP address. Please contact the owner.'],

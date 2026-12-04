@@ -121,7 +121,7 @@ class AllowedIpController extends Controller implements HasMiddleware
             ? "IP {$allowedIp->ip_address} activated."
             : "IP {$allowedIp->ip_address} deactivated.".(AllowedIp::where('is_active', true)->exists()
                 ? ''
-                : ' No active IP is left, so logins are open to all IPs until you add one.');
+                : ' No active IP is left, so NOBODY can log in until you add one.');
 
         return redirect()->route('admin.allowed-ips.index')
             ->with('success', $message);
@@ -135,7 +135,7 @@ class AllowedIpController extends Controller implements HasMiddleware
         $message = "IP {$ip} deleted.";
 
         if (! AllowedIp::where('is_active', true)->exists()) {
-            $message .= ' No active IP is left, so logins are open to all IPs until you add one.';
+            $message .= ' No active IP is left, so NOBODY can log in until you add one.';
         }
 
         return redirect()->route('admin.allowed-ips.index')

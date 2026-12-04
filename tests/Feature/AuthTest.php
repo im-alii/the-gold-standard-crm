@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AllowedIp;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\TestUsersSeeder;
@@ -21,6 +22,9 @@ class AuthTest extends TestCase
 
         $this->seed(RoleSeeder::class);
         $this->seed(TestUsersSeeder::class);
+
+        // Strict IP gate: logins only work from a listed, active IP.
+        AllowedIp::factory()->create(['ip_address' => '127.0.0.1']);
     }
 
     public function test_public_registration_is_disabled(): void

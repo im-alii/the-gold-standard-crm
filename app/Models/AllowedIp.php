@@ -29,20 +29,16 @@ class AllowedIp extends Model
     }
 
     /**
-     * The login gate. While no IP is active the list is off and every IP
-     * may log in — otherwise the very first login after enabling it would
-     * lock everyone out with no way to add an IP. The moment one active
-     * IP exists, only active listed IPs may log in: a valid password
-     * from any other IP is refused before it is even checked.
+     * The login gate, strict: a login is allowed only when the IP is
+     * listed AND its status is active. An empty list, or a row whose
+     * status is inactive, means nobody can log in from that IP — even
+     * with the right password. Recovery from a lockout is only through
+     * the database (add the IP row directly, e.g. in phpMyAdmin).
      */
     public static function allowsIp(string $ip): bool
     {
-        $allowed = static::where('is_active', true)->pluck('ip_address')->all();
-
-        if ($allowed === []) {
-            return true;
-        }
-
-        return in_array($ip, $allowed, true);
+        return static::where('is_active', true)
+            ->where('ip_address', $ip)
+            ->exists();
     }
 }

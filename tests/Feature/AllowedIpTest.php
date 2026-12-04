@@ -96,12 +96,13 @@ class AllowedIpTest extends TestCase
             ->assertOk()->assertDontSee('Allowed IPs');
     }
 
-    public function test_index_shows_current_ip_and_open_warning_when_no_active_ip(): void
+    public function test_index_shows_current_ip_and_blocked_warning_when_no_active_ip(): void
     {
         $this->actingAs($this->owner())->get('/admin/allowed-ips')
             ->assertOk()
             ->assertSee('127.0.0.1')
-            ->assertSee('No active IP is whitelisted');
+            ->assertSee('No active IP is whitelisted')
+            ->assertSee('NOBODY can log in');
     }
 
     public function test_login_blocked_from_non_whitelisted_ip_before_password_check(): void
@@ -127,22 +128,24 @@ class AllowedIpTest extends TestCase
         $this->assertDatabaseHas('login_activities', ['ip_address' => '127.0.0.1']);
     }
 
-    public function test_login_allowed_when_whitelist_is_empty(): void
+    public function test_login_blocked_when_whitelist_is_empty(): void
     {
-        $this->fakeLocationServices();
+        $response = $this->loginPost('127.0.0.1');
 
-        $this->loginPost('127.0.0.1')->assertRedirect('/home');
-        $this->assertAuthenticatedAs($this->owner());
+        $response->assertSessionHasErrors(['email' => 'Login is not allowed from this IP address. Please contact the owner.']);
+        $this->assertGuest();
+        $this->assertDatabaseCount('login_activities', 0);
     }
 
-    public function test_login_allowed_when_all_ips_are_inactive(): void
+    public function test_login_blocked_when_ip_is_inactive(): void
     {
-        $this->fakeLocationServices();
-
         AllowedIp::factory()->create(['ip_address' => '127.0.0.1', 'is_active' => false]);
 
-        $this->loginPost('127.0.0.1')->assertRedirect('/home');
-        $this->assertAuthenticatedAs($this->owner());
+        $response = $this->loginPost('127.0.0.1');
+
+        $response->assertSessionHasErrors(['email' => 'Login is not allowed from this IP address. Please contact the owner.']);
+        $this->assertGuest();
+        $this->assertDatabaseCount('login_activities', 0);
     }
 
     public function test_password_reset_does_not_log_in_from_blocked_ip(): void
@@ -230,13 +233,13 @@ class AllowedIpTest extends TestCase
         $this->assertTrue($allowedIp->fresh()->is_active);
     }
 
-    public function test_deactivating_the_last_active_ip_warns_the_gate_is_off(): void
+    public function test_deactivating_the_last_active_ip_warns_nobody_can_log_in(): void
     {
         $allowedIp = AllowedIp::factory()->create(['ip_address' => '203.0.113.10']);
 
         $this->actingAs($this->owner())->patch(route('admin.allowed-ips.toggle-status', $allowedIp))
             ->assertRedirect(route('admin.allowed-ips.index'))
-            ->assertSessionHas('success', 'IP 203.0.113.10 deactivated. No active IP is left, so logins are open to all IPs until you add one.');
+            ->assertSessionHas('success', 'IP 203.0.113.10 deactivated. No active IP is left, so NOBODY can log in until you add one.');
     }
 
     public function test_owner_can_delete_ip(): void
@@ -244,7 +247,8 @@ class AllowedIpTest extends TestCase
         $allowedIp = AllowedIp::factory()->create(['ip_address' => '203.0.113.10']);
 
         $this->actingAs($this->owner())->delete(route('admin.allowed-ips.destroy', $allowedIp))
-            ->assertRedirect(route('admin.allowed-ips.index'));
+            ->assertRedirect(route('admin.allowed-ips.index'))
+            ->assertSessionHas('success', 'IP 203.0.113.10 deleted. No active IP is left, so NOBODY can log in until you add one.');
 
         $this->assertDatabaseMissing('allowed_ips', ['id' => $allowedIp->id]);
     }

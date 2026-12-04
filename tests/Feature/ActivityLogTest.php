@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AllowedIp;
 use App\Models\LoginActivity;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
@@ -21,6 +22,10 @@ class ActivityLogTest extends TestCase
 
         $this->seed(RoleSeeder::class);
         $this->seed(TestUsersSeeder::class);
+
+        // Strict IP gate: the tests log in from 127.0.0.1 and 8.8.8.8.
+        AllowedIp::factory()->create(['ip_address' => '127.0.0.1']);
+        AllowedIp::factory()->create(['ip_address' => '8.8.8.8']);
     }
 
     private function fakeLocationServices(): void
