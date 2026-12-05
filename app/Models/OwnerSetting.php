@@ -11,7 +11,7 @@ class OwnerSetting extends Model
 
     /**
      * All values are stored encrypted, so reading the database alone never
-     * exposes a credential (for example the OneTimeSecret API token).
+     * exposes a credential.
      */
     protected function casts(): array
     {

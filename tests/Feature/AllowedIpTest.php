@@ -92,7 +92,7 @@ class AllowedIpTest extends TestCase
         $this->actingAs($this->owner())->get('/dashboard/owner')
             ->assertOk()->assertSee('Allowed IPs');
 
-        $this->actingAs($this->vendor())->get('/transfers/desk')
+        $this->actingAs($this->vendor())->get('/dashboard/vendor')
             ->assertOk()->assertDontSee('Allowed IPs');
     }
 

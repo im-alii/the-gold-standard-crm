@@ -48,7 +48,7 @@ class SidebarTest extends TestCase
         $response->assertOk();
         $response->assertDontSee('<ul class="nav nav-treeview">', false);
         $response->assertDontSee('Roles &amp; Permissions', false);
-        $response->assertSee('Transfer Desk');
+        $response->assertSee('My recent leads');
     }
 
     public function test_retention_officer_sees_open_cases_badge(): void
@@ -195,9 +195,9 @@ class SidebarTest extends TestCase
 
         $vendor = User::where('email', 'vendor@example.test')->firstOrFail();
 
-        $this->actingAs($vendor)->get('/transfers/desk')
+        $this->actingAs($vendor)->get('/dashboard/vendor')
             ->assertOk()
-            ->assertSee('alert alert-gold', false)
+            ->assertSee('card card-gold', false)
             ->assertDontSee('alert alert-info', false);
     }
 }

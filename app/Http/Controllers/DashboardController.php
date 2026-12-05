@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Lead;
 use App\Models\Policy;
 use App\Models\RetentionCase;
-use App\Models\Transfer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -31,11 +30,9 @@ class DashboardController extends Controller
     public function owner(): View
     {
         return view('dashboards.owner', [
-            'transfersToday' => Transfer::whereDate('created_at', today())->count(),
             'policiesToday' => Policy::whereDate('created_at', today())->count(),
             'leadsToday' => Lead::whereDate('created_at', today())->count(),
             'openRetentionCases' => RetentionCase::where('status', 'open')->count(),
-            'transfersSeries' => $this->dailyCounts(Transfer::class),
             'policiesSeries' => $this->dailyCounts(Policy::class),
             'leadsSeries' => $this->dailyCounts(Lead::class),
             'retentionSeries' => $this->dailyCounts(RetentionCase::class),
@@ -55,7 +52,7 @@ class DashboardController extends Controller
             ->all();
     }
 
-    /** Vendor Transfer Desk shell. Query is scoped to this vendor's own leads. */
+    /** Vendor desk shell. Query is scoped to this vendor's own leads. */
     public function vendor(): View
     {
         $vendorIds = Auth::user()->vendorUsers()->pluck('vendor_id');
@@ -63,34 +60,23 @@ class DashboardController extends Controller
         return view('dashboards.vendor', [
             'myLeads' => Lead::whereIn('vendor_id', $vendorIds)->latest()->take(10)
                 ->get(['id', 'client_name', 'state', 'coverage_amount', 'status']),
-            'myTransfers' => Transfer::whereIn('vendor_id', $vendorIds)->latest()->take(10)
-                ->get(['id', 'status', 'created_at']),
         ]);
     }
 
-    /** LOA Closer Workstation shell. Only this agent's own calls and policies. */
+    /** LOA Closer desk shell. Policies arrive in M2; no agent link exists yet. */
     public function closer(): View
     {
-        $agentId = Auth::user()->agent?->id;
-
         return view('dashboards.closer', [
-            'myTransfers' => Transfer::where('agent_id', $agentId)->latest()->take(10)
-                ->get(['id', 'status', 'created_at']),
-            'myPolicies' => Policy::where('agent_id', $agentId)->latest()->take(10)
-                ->get(['id', 'carrier_name', 'calculated_ap', 'policy_status']),
+            'myPolicies' => collect(),
         ]);
     }
 
-    /** VP Team Desk shell. Only this VP's team. */
+    /** VP Team Desk shell. Only this VP's team (policies carry the VP id). */
     public function vp(): View
     {
-        $teamId = Auth::user()->team_id;
-
         return view('dashboards.vp', [
-            'teamPolicies' => Policy::whereHas('agent', fn ($q) => $q->where('team_id', $teamId))
+            'teamPolicies' => Policy::where('vp_id', Auth::id())
                 ->latest()->take(10)->get(['id', 'carrier_name', 'calculated_ap', 'policy_status']),
-            'teamTransfers' => Transfer::whereHas('agent', fn ($q) => $q->where('team_id', $teamId))
-                ->latest()->take(10)->get(['id', 'status', 'created_at']),
         ]);
     }
 

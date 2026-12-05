@@ -33,11 +33,6 @@ class Lead extends Model
         return $this->belongsTo(User::class, 'vendor_user_id');
     }
 
-    public function transfers(): HasMany
-    {
-        return $this->hasMany(Transfer::class);
-    }
-
     public function policies(): HasMany
     {
         return $this->hasMany(Policy::class);

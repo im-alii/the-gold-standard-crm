@@ -27,7 +27,7 @@
                     <label for="phone" class="form-label">Phone (optional)</label>
                     <input type="tel" name="phone" id="phone" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone', $user->phone) }}" maxlength="30" placeholder="+1...">
                     @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    <div class="form-text">Agent's callback number — Twilio dials this for warm transfers.</div>
+                    <div class="form-text">The user's contact number.</div>
                 </div>
             </div>
             <div class="row">

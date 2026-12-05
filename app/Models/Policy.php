@@ -35,19 +35,9 @@ class Policy extends Model
         return $this->belongsTo(Lead::class);
     }
 
-    public function transfer(): BelongsTo
-    {
-        return $this->belongsTo(Transfer::class);
-    }
-
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);
-    }
-
-    public function agent(): BelongsTo
-    {
-        return $this->belongsTo(Agent::class);
     }
 
     public function vp(): BelongsTo

@@ -14,11 +14,6 @@ class Carrier extends Model
         return $this->hasMany(Product::class);
     }
 
-    public function agentLicenses(): HasMany
-    {
-        return $this->hasMany(AgentLicense::class);
-    }
-
     public function policies(): HasMany
     {
         return $this->hasMany(Policy::class);

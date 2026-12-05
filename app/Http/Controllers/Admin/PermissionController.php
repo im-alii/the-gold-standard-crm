@@ -58,7 +58,7 @@ class PermissionController extends Controller implements HasMiddleware
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:permissions,name', 'regex:/^[a-z0-9]+(\.[a-z0-9]+)+$/'],
         ], [
-            'name.regex' => 'The permission name must be lowercase, dotted, e.g. transfers.view.all.',
+            'name.regex' => 'The permission name must be lowercase, dotted, e.g. policies.view.team.',
         ]);
 
         Permission::create(['name' => $validated['name'], 'guard_name' => 'web']);
@@ -87,7 +87,7 @@ class PermissionController extends Controller implements HasMiddleware
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:permissions,name,'.$permission->id, 'regex:/^[a-z0-9]+(\.[a-z0-9]+)+$/'],
         ], [
-            'name.regex' => 'The permission name must be lowercase, dotted, e.g. transfers.view.all.',
+            'name.regex' => 'The permission name must be lowercase, dotted, e.g. policies.view.team.',
         ]);
 
         $permission->update(['name' => $validated['name']]);

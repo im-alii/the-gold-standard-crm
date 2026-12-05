@@ -12,8 +12,8 @@
             <div class="mb-3">
                 <label for="name" class="form-label">Permission name</label>
                 <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror"
-                       value="{{ old('name') }}" required maxlength="255" placeholder="e.g. transfers.view.all">
-                <div class="form-text">Lowercase, dotted, e.g. transfers.view.all</div>
+                       value="{{ old('name') }}" required maxlength="255" placeholder="e.g. policies.view.team">
+                <div class="form-text">Lowercase, dotted, e.g. policies.view.team</div>
                 @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <button type="submit" class="btn btn-gold">Create Permission</button>

@@ -22,10 +22,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'active' => EnsureUserIsActive::class,
         ]);
-
-        // Twilio calls these webhooks with no session/CSRF token; the
-        // requests are verified with Twilio's X-Twilio-Signature instead.
-        $middleware->validateCsrfTokens(except: ['twilio/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

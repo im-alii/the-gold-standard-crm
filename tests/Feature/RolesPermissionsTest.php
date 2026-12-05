@@ -33,10 +33,10 @@ class RolesPermissionsTest extends TestCase
         return User::where('email', 'vendor@example.test')->firstOrFail();
     }
 
-    public function test_seeder_creates_five_roles_and_forty_three_permissions(): void
+    public function test_seeder_creates_five_roles_and_thirty_four_permissions(): void
     {
         $this->assertEquals(5, Role::count());
-        $this->assertEquals(43, Permission::count());
+        $this->assertEquals(34, Permission::count());
         $this->assertTrue($this->owner()->hasPermissionTo('roles.view'));
         $this->assertTrue($this->owner()->hasPermissionTo('roles.create'));
         $this->assertTrue($this->owner()->hasPermissionTo('roles.edit'));
@@ -50,7 +50,7 @@ class RolesPermissionsTest extends TestCase
         $this->seed(RoleSeeder::class);
 
         $this->assertEquals(5, Role::count());
-        $this->assertEquals(43, Permission::count());
+        $this->assertEquals(34, Permission::count());
     }
 
     public function test_owner_can_open_all_three_admin_tabs(): void
@@ -127,14 +127,14 @@ class RolesPermissionsTest extends TestCase
     {
         $response = $this->actingAs($this->owner())->post('/admin/roles', [
             'name' => 'Team Lead',
-            'permissions' => ['transfers.view.all', 'policies.view.team'],
+            'permissions' => ['policies.view.team', 'commissions.view.team'],
         ]);
 
         $response->assertRedirect('/admin/roles');
 
         $role = Role::where('name', 'Team Lead')->firstOrFail();
-        $this->assertTrue($role->hasPermissionTo('transfers.view.all'));
         $this->assertTrue($role->hasPermissionTo('policies.view.team'));
+        $this->assertTrue($role->hasPermissionTo('commissions.view.team'));
         $this->assertFalse($role->hasPermissionTo('commissions.view.all'));
     }
 
@@ -193,27 +193,27 @@ class RolesPermissionsTest extends TestCase
 
     public function test_core_permission_delete_is_blocked(): void
     {
-        $permission = Permission::where('name', 'transfers.create')->firstOrFail();
+        $permission = Permission::where('name', 'policies.create')->firstOrFail();
 
         $response = $this->actingAs($this->owner())->delete("/admin/permissions/{$permission->id}");
 
         $response->assertRedirect('/admin/permissions');
         $response->assertSessionHas('error');
-        $this->assertDatabaseHas('permissions', ['name' => 'transfers.create']);
+        $this->assertDatabaseHas('permissions', ['name' => 'policies.create']);
     }
 
     public function test_core_permission_rename_is_blocked(): void
     {
-        $permission = Permission::where('name', 'transfers.create')->firstOrFail();
+        $permission = Permission::where('name', 'policies.create')->firstOrFail();
 
         $response = $this->actingAs($this->owner())->put("/admin/permissions/{$permission->id}", [
-            'name' => 'transfers.renamed',
+            'name' => 'policies.renamed',
         ]);
 
         $response->assertRedirect('/admin/permissions');
         $response->assertSessionHas('error');
-        $this->assertDatabaseHas('permissions', ['name' => 'transfers.create']);
-        $this->assertDatabaseMissing('permissions', ['name' => 'transfers.renamed']);
+        $this->assertDatabaseHas('permissions', ['name' => 'policies.create']);
+        $this->assertDatabaseMissing('permissions', ['name' => 'policies.renamed']);
     }
 
     public function test_owner_can_create_user_with_roles_from_db(): void
@@ -724,7 +724,7 @@ class RolesPermissionsTest extends TestCase
     {
         // Regression: AdminLTE's .card.card-outline (two classes) beat the
         // global .card rule and its gold variant var is unset, so the inner
-        // group cards (permissions, agents, settings) lost the gold top line.
+        // group cards (permissions) lost the gold top line.
         $this->actingAs($this->owner())->get('/admin/permissions')
             ->assertOk()
             ->assertSee('card card-gold card-outline', false)

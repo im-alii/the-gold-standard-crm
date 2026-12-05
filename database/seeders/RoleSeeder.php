@@ -14,8 +14,6 @@ class RoleSeeder extends Seeder
 
     /** Permissions seeded by Phase 0 — protected from rename/delete in the admin. */
     public const CORE_PERMISSIONS = [
-        'transfers.create', 'transfers.view.own', 'transfers.view.all',
-        'queue.manage',
         'policies.create', 'policies.view.own', 'policies.view.team', 'policies.view.all', 'policies.edit.own',
         'retention.view.assigned', 'retention.call', 'retention.view.all',
         'recovery.attempt', 'recovery.verify',
@@ -24,10 +22,9 @@ class RoleSeeder extends Seeder
         'users.view', 'users.create', 'users.edit', 'users.delete',
         'roles.view', 'roles.create', 'roles.edit', 'roles.delete',
         'permissions.view', 'permissions.create', 'permissions.edit', 'permissions.delete',
-        'agents.view', 'agents.create', 'agents.edit', 'agents.delete',
         'allowed_ips.view', 'allowed_ips.create', 'allowed_ips.edit', 'allowed_ips.delete',
         'activity_log.view',
-        'settings.manage', 'vendors.manage', 'reports.export',
+        'vendors.manage', 'reports.export',
     ];
 
     public function run(): void
@@ -45,19 +42,17 @@ class RoleSeeder extends Seeder
         $vp->givePermissionTo([
             'policies.view.team', 'policies.view.own', 'policies.create',
             'commissions.view.team', 'commissions.view.own',
-            'retention.view.all', 'transfers.view.all', 'reports.export', 'agents.view',
+            'retention.view.all', 'reports.export',
         ]);
 
         $loa = Role::firstOrCreate(['name' => 'LOA', 'guard_name' => 'web']);
         $loa->givePermissionTo([
-            'transfers.view.own', 'policies.create', 'policies.view.own', 'policies.edit.own',
+            'policies.create', 'policies.view.own', 'policies.edit.own',
             'commissions.view.own',
         ]);
 
+        // Vendor holds no permissions until the transfer system returns.
         $vendor = Role::firstOrCreate(['name' => 'Vendor', 'guard_name' => 'web']);
-        $vendor->givePermissionTo([
-            'transfers.create', 'transfers.view.own',
-        ]);
 
         $retention = Role::firstOrCreate(['name' => 'Retention Officer', 'guard_name' => 'web']);
         $retention->givePermissionTo([
