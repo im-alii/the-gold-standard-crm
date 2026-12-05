@@ -3,6 +3,7 @@
 @section('content')
 @php
     $statCards = [
+        ['icon' => 'bi-telephone-outbound', 'label' => 'Transfers today', 'value' => $transfersToday, 'series' => $transfersSeries, 'caption' => 'Live calls', 'accent' => 'blue'],
         ['icon' => 'bi-file-earmark-text', 'label' => 'Policies recorded today', 'value' => $policiesToday, 'series' => $policiesSeries, 'caption' => 'Policies', 'accent' => 'green'],
         ['icon' => 'bi-people', 'label' => 'Leads today', 'value' => $leadsToday, 'series' => $leadsSeries, 'caption' => 'Leads', 'accent' => 'amber'],
         ['icon' => 'bi-telephone-inbound', 'label' => 'Open retention cases', 'value' => $openRetentionCases, 'series' => $retentionSeries, 'caption' => 'Open now', 'accent' => 'teal'],
@@ -35,7 +36,7 @@
         </div>
     </div>
     <div class="card-body">
-        <p class="mb-0">Phase 0 shell: AP / commission KPIs and the full Command Center arrive in M2–M3. Money figures are never estimated here — projected vs actual stays separate.</p>
+        <p class="mb-0">Phase 0 shell: live calls, AP / commission KPIs and the full Command Center arrive in M1–M3. Money figures are never estimated here — projected vs actual stays separate.</p>
     </div>
 </div>
 @endsection
