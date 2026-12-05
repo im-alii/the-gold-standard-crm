@@ -102,14 +102,14 @@
         <div class="card card-gold mb-3" id="call-card" hidden>
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h3 class="card-title tel-step-title"><span class="tel-step-num">1</span> Live call</h3>
-                <span class="tel-timer tel-big-timer" id="call-timer">00:00</span>
+                <span class="tel-live-head"><span class="tel-wave" id="call-wave" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="tel-timer tel-big-timer" id="call-timer">00:00</span></span>
             </div>
             <div class="card-body">
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <span class="tel-avatar" id="call-initials">—</span>
-                    <div>
-                        <div class="fs-5 fw-bold" id="call-client">—</div>
-                        <div class="text-muted" id="call-phone">—</div>
+                <div class="tel-call-hero">
+                    <span class="tel-avatar tel-avatar-lg" id="call-initials">—</span>
+                    <div class="min-w-0">
+                        <div class="fs-4 fw-bold" id="call-client">—</div>
+                        <div class="text-muted"><i class="bi bi-telephone"></i> <span id="call-phone">—</span></div>
                     </div>
                 </div>
                 <dl class="tel-kv mb-3">
@@ -357,6 +357,7 @@
             chip(call.vendor_connected ? 'You · on the line' : 'You · not on the line', call.vendor_connected),
             chip(call.prospect_connected ? (call.on_hold ? 'Client · on hold' : 'Client · connected') : 'Client · not connected', call.prospect_connected && !call.on_hold, call.on_hold),
         ].join('');
+        $('call-wave').classList.toggle('is-paused', !(call.status === 'live' && call.prospect_connected && !call.on_hold));
         $('btn-hold').disabled = !call.prospect_connected;
         $('btn-hold').innerHTML = call.on_hold ? '<i class="bi bi-play-circle"></i> Resume caller' : '<i class="bi bi-pause-circle"></i> Hold caller';
         $('btn-mute').hidden = !(live && call.mode === 'browser' && window.GSPhone.hasCall());
@@ -403,14 +404,16 @@
                 button = '<button class="btn btn-light border" disabled>Unavailable</button>';
             }
 
-            let sub = (agent.team ? agent.team + ' · ' : '') + (agent.states || []).join(', ');
+            let sub = (agent.team ? '<span>' + api.esc(agent.team) + '</span>' : '')
+                + (agent.states || []).map((code) => '<span class="tel-state-chip">' + api.esc(code) + '</span>').join('');
             if (agent.state === 'on_call' || agent.state === 'ringing' || agent.state === 'reserved') {
-                sub = 'On a call ' + api.clock(agent.line_since) + ' · queue ' + agent.waiting + '/' + agent.capacity + (agent.oldest_wait_seconds !== null ? ' · longest wait ' + api.clock(new Date(Date.now() - agent.oldest_wait_seconds * 1000)) : '');
+                sub = '<span><i class="bi bi-telephone"></i> On a call ' + api.clock(agent.line_since) + '</span><span>· queue ' + agent.waiting + '/' + agent.capacity + '</span>'
+                    + (agent.oldest_wait_seconds !== null ? '<span>· longest wait ' + api.clock(new Date(Date.now() - agent.oldest_wait_seconds * 1000)) + '</span>' : '');
             }
 
             return '<div class="tel-agent ' + css + '">'
-                + '<span class="tel-avatar">' + api.esc(agent.initials) + '</span>'
-                + '<div class="tel-agent-main"><div class="tel-agent-name">' + api.esc(agent.name) + '</div><div class="tel-agent-sub">' + api.esc(sub) + '</div></div>'
+                + '<span class="tel-avatar" data-presence="' + api.esc(agent.state) + '">' + api.esc(agent.initials) + '</span>'
+                + '<div class="tel-agent-main"><div class="tel-agent-name">' + api.esc(agent.name) + '</div><div class="tel-agent-meta">' + sub + '</div></div>'
                 + '<span class="badge badge-status ' + agent.badge + '">' + api.esc(agent.label) + '</span>'
                 + button + '</div>';
         }).join('');
@@ -419,7 +422,9 @@
     function renderTransfer(call, script) {
         const transfer = call && call.transfer;
         $('script-text').textContent = script || 'The owner-approved introduction appears here once an agent is selected.';
-        $('steps').innerHTML = transfer ? transfer.steps.map((s) => '<li class="' + s.state + '">' + api.esc(s.label) + '</li>').join('') : '';
+        const steps = transfer ? transfer.steps : ['Reserved', 'Agent ringing', 'Agent joined', 'Warm intro', 'Vendor exits'].map((label) => ({ label: label, state: '' }));
+        $('steps').classList.toggle('is-idle', !transfer);
+        $('steps').innerHTML = steps.map((s) => '<li class="' + s.state + '">' + api.esc(s.label) + '</li>').join('');
 
         const message = $('transfer-message');
         const callActive = call && !call.ended;

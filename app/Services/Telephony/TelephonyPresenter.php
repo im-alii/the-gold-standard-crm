@@ -93,6 +93,7 @@ class TelephonyPresenter
             'script_acknowledged' => $transfer->script_acknowledged_at !== null,
             'failure_reason' => $transfer->failure_reason,
             'steps' => self::steps($transfer),
+            'ringing_at' => $transfer->ringing_at?->toIso8601String(),
             'created_at' => $transfer->created_at?->toIso8601String(),
         ];
     }

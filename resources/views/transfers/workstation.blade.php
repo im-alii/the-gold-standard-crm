@@ -35,7 +35,7 @@
         <div class="card card-gold mb-3" id="current-card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h3 class="card-title"><i class="bi bi-telephone-inbound"></i> <span id="current-title">Current call</span></h3>
-                <span class="tel-timer tel-big-timer" id="current-timer"></span>
+                <span class="tel-live-head" id="current-live" hidden><span class="tel-wave" id="current-wave" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="tel-timer tel-big-timer" id="current-timer"></span></span>
             </div>
             <div class="card-body" id="current-body">
                 <div class="tel-empty"><i class="bi bi-headset"></i>No call right now. When a vendor transfers a client to you, the screen-pop appears here.</div>
@@ -68,15 +68,18 @@
 {{-- Incoming call pop-up --}}
 <div class="modal fade" id="incoming-modal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="incoming-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content tel-ringing">
-            <div class="modal-header">
-                <h5 class="modal-title" id="incoming-title"><i class="bi bi-telephone-inbound-fill text-gold"></i> Incoming transfer</h5>
-                <span class="tel-timer text-muted" id="incoming-timer"></span>
+        <div class="modal-content tel-incoming">
+            <div class="tel-incoming-head">
+                <div class="tel-ring-icon"><i class="bi bi-telephone-inbound-fill"></i></div>
+                <div class="tel-eyebrow mb-1" id="incoming-title">Incoming transfer</div>
+                <div class="tel-incoming-name" id="incoming-name">—</div>
+                <div class="tel-incoming-sub" id="incoming-sub"></div>
+                <div class="tel-countdown" id="incoming-countdown"></div>
             </div>
             <div class="modal-body" id="incoming-body"></div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-danger" id="btn-decline"><i class="bi bi-x-circle"></i> Decline</button>
-                <button type="button" class="btn btn-gold btn-lg" id="btn-accept"><i class="bi bi-telephone-fill"></i> Accept</button>
+                <button type="button" class="btn btn-outline-danger" id="btn-decline"><i class="bi bi-telephone-x"></i> Decline</button>
+                <button type="button" class="btn btn-accept" id="btn-accept"><i class="bi bi-telephone-fill"></i> Accept</button>
             </div>
         </div>
     </div>
@@ -104,6 +107,7 @@
     let state = null;
     let sdkRinging = false;
     let modalFor = null;
+    let ringStarted = Date.now();
     let softphone = live ? 'connecting' : 'demo';
 
     window.GSPhone.init({
@@ -186,7 +190,7 @@
         }
     });
 
-    function intakeBlock(item, big) {
+    function intakeBlock(item, big, withName = true) {
         if (item.handoff_error) {
             return '<div class="alert alert-danger mb-0"><i class="bi bi-shield-x"></i> ' + api.esc(item.handoff_error) + '</div>';
         }
@@ -195,10 +199,14 @@
             ? '<span class="badge badge-status badge-status-active"><i class="bi bi-shield-lock"></i> Secure one-time handoff</span>'
             : '<span class="badge badge-status badge-status-info">Demo: intake from CRM (OneTimeSecret off)</span>';
 
-        return '<div class="d-flex align-items-center gap-3 mb-3">'
-            + '<span class="tel-avatar">' + api.esc((item.client_name || '?').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase()) + '</span>'
-            + '<div class="min-w-0"><div class="' + (big ? 'fs-4' : 'fs-5') + ' fw-bold">' + api.esc(item.client_name) + '</div><div class="text-muted">' + api.esc(item.phone) + ' · ' + api.esc(item.state) + '</div>'
-            + '<div class="mt-1">' + source + '</div></div></div>'
+        const head = withName
+            ? '<div class="tel-call-hero">'
+                + '<span class="tel-avatar ' + (big ? 'tel-avatar-lg' : '') + '">' + api.esc(initials(item.client_name)) + '</span>'
+                + '<div class="min-w-0"><div class="' + (big ? 'fs-4' : 'fs-5') + ' fw-bold">' + api.esc(item.client_name) + '</div><div class="text-muted"><i class="bi bi-telephone"></i> ' + api.esc(item.phone) + ' · <span class="tel-state-chip">' + api.esc(item.state) + '</span></div>'
+                + '<div class="mt-1">' + source + '</div></div></div>'
+            : '<div class="mb-3 text-center">' + source + '</div>';
+
+        return head
             + '<dl class="tel-kv mb-3">'
             + '<div><dt>Requested coverage</dt><dd>' + api.esc(item.coverage || '—') + '</dd></div>'
             + '<div><dt>Source vendor</dt><dd>' + api.esc(item.vendor || '—') + '</dd></div>'
@@ -208,6 +216,10 @@
             + (item.notes ? '<div class="mb-3"><div class="small text-muted fw-semibold">Vendor notes</div>' + api.esc(item.notes) + '</div>' : '');
     }
 
+    function initials(name) {
+        return (name || '?').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+    }
+
     function renderCurrent(current) {
         const body = $('current-body');
         const card = $('current-card');
@@ -215,7 +227,7 @@
         if (!current) {
             card.classList.remove('tel-ringing');
             $('current-title').textContent = 'Current call';
-            $('current-timer').textContent = '';
+            $('current-live').hidden = true;
             body.innerHTML = '<div class="tel-empty"><i class="bi bi-headset"></i>No call right now. When a vendor transfers a client to you, the screen-pop appears here.</div>';
             return;
         }
@@ -223,6 +235,8 @@
         const t = current.transfer;
         const connected = t.connected;
         card.classList.toggle('tel-ringing', !connected);
+        $('current-live').hidden = !connected;
+        $('current-wave').classList.toggle('is-paused', !!current.prospect_on_hold);
         $('current-title').textContent = connected ? 'On call' : (t.type === 'queued' ? 'Next queued call ringing' : 'Incoming transfer');
 
         const chips = '<div class="tel-chips mb-3">'
@@ -295,8 +309,12 @@
 
         if (showModal && modalFor !== current.transfer.id) {
             modalFor = current.transfer.id;
-            $('incoming-body').innerHTML = intakeBlock(current, false)
-                + '<div class="small text-muted">' + (current.transfer.type === 'queued' ? 'Your next queued caller. ' : '') + 'Rings for ' + ringTimeout + ' seconds.</div>';
+            $('incoming-title').textContent = current.transfer.type === 'queued' ? 'Your next queued caller' : 'Incoming transfer';
+            $('incoming-name').textContent = current.client_name || 'Secure handoff';
+            $('incoming-sub').textContent = [current.phone, current.state, current.vendor ? 'from ' + current.vendor : null].filter(Boolean).join(' · ');
+            $('incoming-body').innerHTML = intakeBlock(current, false, false)
+                + '<div class="small text-muted text-center"><i class="bi bi-stopwatch"></i> Rings for ' + ringTimeout + ' seconds.</div>';
+            ringStarted = current.transfer.ringing_at ? new Date(current.transfer.ringing_at).getTime() : Date.now();
             modal.show();
         }
 
@@ -309,6 +327,10 @@
     function tick() {
         const current = state && state.current;
         $('current-timer').textContent = current && current.transfer.connected ? api.clock(current.call_connected_at) : '';
+        if (modalFor !== null) {
+            const left = Math.max(0, 1 - (Date.now() - ringStarted) / (ringTimeout * 1000));
+            $('incoming-countdown').style.transform = 'scaleX(' + left.toFixed(3) + ')';
+        }
         document.querySelectorAll('[data-since]').forEach((el) => { el.textContent = api.clock(el.dataset.since); });
     }
 
