@@ -33,10 +33,10 @@ class RolesPermissionsTest extends TestCase
         return User::where('email', 'vendor@example.test')->firstOrFail();
     }
 
-    public function test_seeder_creates_five_roles_and_thirty_four_permissions(): void
+    public function test_seeder_creates_five_roles_and_forty_three_permissions(): void
     {
         $this->assertEquals(5, Role::count());
-        $this->assertEquals(34, Permission::count());
+        $this->assertEquals(43, Permission::count());
         $this->assertTrue($this->owner()->hasPermissionTo('roles.view'));
         $this->assertTrue($this->owner()->hasPermissionTo('roles.create'));
         $this->assertTrue($this->owner()->hasPermissionTo('roles.edit'));
@@ -50,7 +50,7 @@ class RolesPermissionsTest extends TestCase
         $this->seed(RoleSeeder::class);
 
         $this->assertEquals(5, Role::count());
-        $this->assertEquals(34, Permission::count());
+        $this->assertEquals(43, Permission::count());
     }
 
     public function test_owner_can_open_all_three_admin_tabs(): void

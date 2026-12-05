@@ -25,6 +25,11 @@ class Vendor extends Model
         return $this->hasMany(Lead::class);
     }
 
+    public function transfers(): HasMany
+    {
+        return $this->hasMany(Transfer::class);
+    }
+
     public function policies(): HasMany
     {
         return $this->hasMany(Policy::class);

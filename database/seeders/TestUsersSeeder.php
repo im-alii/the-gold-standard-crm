@@ -2,7 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\Agent;
+use App\Models\AgentLicense;
 use App\Models\Carrier;
+use App\Models\OwnerSetting;
 use App\Models\Product;
 use App\Models\Team;
 use App\Models\User;
@@ -43,12 +46,25 @@ class TestUsersSeeder extends Seeder
             ['name' => 'Agent One', 'password' => Hash::make('password'), 'team_id' => $team->id, 'status' => 'active', 'phone' => '+15551230001']
         );
         $agent1->assignRole('LOA');
+        $agentRow1 = Agent::firstOrCreate(['user_id' => $agent1->id], [
+            'team_id' => $team->id, 'status' => 'Available', 'queue_open' => true, 'queue_capacity' => 2,
+        ]);
 
         $agent2 = User::firstOrCreate(
             ['email' => 'agent2@example.test'],
             ['name' => 'Agent Two', 'password' => Hash::make('password'), 'team_id' => $team->id, 'status' => 'active', 'phone' => '+15551230002']
         );
         $agent2->assignRole('LOA');
+        $agentRow2 = Agent::firstOrCreate(['user_id' => $agent2->id], [
+            'team_id' => $team->id, 'status' => 'Available', 'queue_open' => true, 'queue_capacity' => 2,
+        ]);
+
+        foreach ([$agentRow1, $agentRow2] as $agentRow) {
+            AgentLicense::firstOrCreate(
+                ['agent_id' => $agentRow->id, 'state' => 'TX', 'carrier_id' => $carrier->id],
+                ['expires_at' => now()->addYear(), 'suspended' => false]
+            );
+        }
 
         $vendorUser = User::firstOrCreate(
             ['email' => 'vendor@example.test'],
@@ -62,6 +78,9 @@ class TestUsersSeeder extends Seeder
             ['name' => 'Retention Officer', 'password' => Hash::make('password'), 'status' => 'active']
         );
         $officer->assignRole('Retention Officer');
+
+        OwnerSetting::firstOrCreate(['key' => 'queue_capacity_default'], ['value' => '2']);
+        OwnerSetting::firstOrCreate(['key' => 'queue_max_wait_minutes'], ['value' => '5']);
 
         // Seeded demo accounts all use the password 'password': keep their
         // password_text in sync, but never overwrite a value already set.

@@ -120,6 +120,13 @@
                                     <i class="bi bi-person me-2"></i>Profile
                                 </a>
                             </li>
+                            @can('settings.manage')
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('admin.settings.edit') }}">
+                                        <i class="bi bi-gear me-2"></i>Settings
+                                    </a>
+                                </li>
+                            @endcan
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <a class="dropdown-item" href="{{ route('logout') }}"
@@ -171,8 +178,14 @@
                                     <p>Command Center</p>
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a href="{{ route('telephony.live') }}" class="nav-link {{ request()->routeIs('telephony.live') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-broadcast"></i>
+                                    <p>Live Call Board</p>
+                                </a>
+                            </li>
                         @endrole
-                        @canany(['users.view', 'roles.view', 'permissions.view'])
+                        @canany(['users.view', 'roles.view', 'permissions.view', 'agents.view'])
                             <li class="nav-header">ADMINISTRATION</li>
                             <li class="nav-item {{ request()->is('admin/roles*', 'admin/permissions*', 'admin/users*') ? 'menu-open' : '' }}">
                                 <a href="#" class="nav-link {{ request()->is('admin/roles*', 'admin/permissions*', 'admin/users*') ? 'active' : '' }}">
@@ -206,7 +219,33 @@
                                     @endcan
                                 </ul>
                             </li>
+                            @can('agents.view')
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.agents.index') }}" class="nav-link {{ request()->is('admin/agents*') ? 'active' : '' }}">
+                                        <i class="nav-icon bi bi-headset"></i>
+                                        <p>Agents</p>
+                                    </a>
+                                </li>
+                            @endcan
                         @endcanany
+                        @can('transfers.create')
+                            <li class="nav-header">VENDOR</li>
+                            <li class="nav-item">
+                                <a href="{{ route('transfers.desk') }}" class="nav-link {{ request()->routeIs('transfers.desk') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-telephone-outbound"></i>
+                                    <p>Transfer Desk</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('transfers.view.own')
+                            <li class="nav-header">CLOSER</li>
+                            <li class="nav-item">
+                                <a href="{{ route('transfers.workstation') }}" class="nav-link {{ request()->routeIs('transfers.workstation') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-headset"></i>
+                                    <p>Workstation</p>
+                                </a>
+                            </li>
+                        @endcan
                         @can('allowed_ips.view')
                             <li class="nav-item">
                                 <a href="{{ route('admin.allowed-ips.index') }}" class="nav-link {{ request()->is('admin/allowed-ips*') ? 'active' : '' }}">
@@ -223,6 +262,14 @@
                                 </a>
                             </li>
                         @endcan
+                        @can('settings.manage')
+                            <li class="nav-item">
+                                <a href="{{ route('admin.settings.edit') }}" class="nav-link {{ request()->is('admin/settings*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-gear"></i>
+                                    <p>Settings</p>
+                                </a>
+                            </li>
+                        @endcan
                         @role('VP')
                             <li class="nav-header">TEAM LEAD</li>
                             <li class="nav-item">
@@ -231,6 +278,14 @@
                                     <p>Team Desk</p>
                                 </a>
                             </li>
+                            @can('transfers.view.all')
+                                <li class="nav-item">
+                                    <a href="{{ route('telephony.live') }}" class="nav-link {{ request()->routeIs('telephony.live') ? 'active' : '' }}">
+                                        <i class="nav-icon bi bi-broadcast"></i>
+                                        <p>Live Call Board</p>
+                                    </a>
+                                </li>
+                            @endcan
                         @endrole
                         @role('Retention Officer')
                             <li class="nav-header">RETENTION</li>
